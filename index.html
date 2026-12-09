@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>مقناص</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مقناص">
+<meta name="theme-color" content="#1b140d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#c{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;background:#1b140d}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f3e3c3;font:600 20px system-ui,sans-serif}
+#bar{width:min(60vw,320px);height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}#fill{height:100%;width:0;background:#c98a3c}
+#rot{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:#1b140d;color:#f3e3c3;font:600 22px system-ui,sans-serif;text-align:center;z-index:9}
+@media (orientation:portrait) and (max-width:900px){#rot{display:flex}}
+#err{display:none;position:fixed;left:8px;right:8px;bottom:8px;background:#5a1d12;color:#fff;font:13px system-ui;padding:8px;border-radius:8px;z-index:10;direction:ltr}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="load"><div>مقناص</div><div id="bar"><div id="fill"></div></div></div>
+<div id="rot">لفّ الجوال بالعرض</div>
+<div id="err"></div>
+<script>
+{
+  const c = document.getElementById('c');
+  const show = m => { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; };
+  const v = 'aefa928';
+  const s = document.createElement('script');
+  s.src = 'Build/Web.loader.js?v=' + v;
+  s.onload = () => createUnityInstance(c, {
+      dataUrl: 'Build/Web.data.txt?v=' + v, frameworkUrl: 'Build/Web.framework.js.txt?v=' + v, codeUrl: 'Build/Web.wasm.txt?v=' + v,
+      streamingAssetsUrl: 'StreamingAssets', companyName: 'Miqnas', productName: 'Miqnas', productVersion: v,
+      matchWebGLToCanvasSize: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      showBanner: (m, t) => { if (t === 'error') show(m); }
+    }, p => { document.getElementById('fill').style.width = (100 * p) + '%'; })
+    .then(() => document.getElementById('load').remove())
+    .catch(e => show(String(e)));
+  s.onerror = () => show('loader failed');
+  document.body.appendChild(s);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
