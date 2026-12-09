@@ -20,6 +20,9 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
 #rot{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:#1b140d;color:#f3e3c3;font:600 22px system-ui,sans-serif;text-align:center;z-index:9}
 @media (orientation:portrait) and (max-width:900px){#rot{display:flex}}
 #err{display:none;position:fixed;left:8px;right:8px;bottom:8px;background:#5a1d12;color:#fff;font:13px system-ui;padding:8px;border-radius:8px;z-index:10;direction:ltr}
+#recovery:not([hidden]){position:fixed;inset:0;z-index:11;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#201910;color:#f3e3c3;font:600 19px system-ui,sans-serif}
+#recovery p{margin:0;max-width:34ch}
+#recovery button{min-height:48px;padding:8px 22px;border:0;border-radius:10px;background:#f3e3c3;color:#201910;font:inherit}
 </style>
 </head>
 <body>
@@ -27,20 +30,70 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
 <div id="load"><div>مقناص</div><div id="bar"><div id="fill"></div></div></div>
 <div id="rot">لفّ الجوال بالعرض</div>
 <div id="err"></div>
+<section id="recovery" dir="rtl" hidden aria-labelledby="recovery-message">
+  <p id="recovery-message" role="status"></p>
+  <button type="button" id="reopen">إعادة فتح اللعبة</button>
+</section>
 <script>
 {
   const c = document.getElementById('c');
   const show = m => { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; };
+  const recovery = document.getElementById('recovery');
+  const message = document.getElementById('recovery-message');
+  const reopen = document.getElementById('reopen');
+  let ready = false;
+  let lostGraphics = false;
+  let waitingForFrame = false;
+  let resumeTimer;
+  function showRecovery(text) {
+    message.textContent = text;
+    recovery.hidden = false;
+    reopen.focus({preventScroll: true});
+  }
+  function stopChecking() {
+    clearTimeout(resumeTimer);
+    waitingForFrame = false;
+  }
+  function graphicsLost() {
+    stopChecking();
+    lostGraphics = true;
+    if (!document.hidden) showRecovery('توقّف عرض اللعبة. تقدر تفتحها من جديد.');
+  }
+  c.addEventListener('webglcontextlost', graphicsLost);
+  function checkResume() {
+    stopChecking();
+    if (document.hidden) return;
+    if (lostGraphics) { graphicsLost(); return; }
+    if (!ready) return;
+    const gl = c.getContext('webgl2');
+    if (gl && gl.isContextLost()) { graphicsLost(); return; }
+    waitingForFrame = true;
+    window.dispatchEvent(new Event('resize'));
+    resumeTimer = setTimeout(() => {
+      if (!document.hidden && waitingForFrame) showRecovery('الصورة للحين ما رجعت. تقدر تنتظر شوي أو تفتح اللعبة من جديد.');
+    }, 5000);
+  }
+  function onUnityFrame() {
+    if (!waitingForFrame) return;
+    stopChecking();
+    recovery.hidden = true;
+    if (document.activeElement === reopen) c.focus({preventScroll: true});
+  }
+  document.addEventListener('visibilitychange', checkResume);
+  window.addEventListener('pageshow', checkResume);
+  document.addEventListener('resume', checkResume);
+  reopen.addEventListener('click', () => location.reload());
   const v = '8e14953';
   const s = document.createElement('script');
   s.src = 'releases/8e14953/Build/Web.loader.js?v=' + v;
   s.onload = () => createUnityInstance(c, {
       dataUrl: 'releases/8e14953/Build/Web.data.txt?v=' + v, frameworkUrl: 'releases/8e14953/Build/Web.framework.js.txt?v=' + v, codeUrl: 'releases/8e14953/Build/Web.wasm.txt?v=' + v,
       streamingAssetsUrl: 'StreamingAssets', companyName: 'Miqnas', productName: 'Miqnas', productVersion: v,
+      postMainLoop: onUnityFrame,
       matchWebGLToCanvasSize: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       showBanner: (m, t) => { if (t === 'error') show(m); }
     }, p => { document.getElementById('fill').style.width = (100 * p) + '%'; })
-    .then(() => document.getElementById('load').remove())
+    .then(() => { ready = true; document.getElementById('load').remove(); checkResume(); })
     .catch(e => show(String(e)));
   s.onerror = () => show('loader failed');
   document.body.appendChild(s);
