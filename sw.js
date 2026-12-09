@@ -1,4 +1,16 @@
-// Network first (every update shows at once); Unity caches its own build data in IndexedDB.
-self.addEventListener('install', e => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', e => { if (e.request.method === 'GET') e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  // Revalidate the release number on launch. Unity can reuse the versioned game files.
+  const network = request.mode === 'navigate'
+    ? fetch(request, { cache: 'no-cache' })
+    : fetch(request);
+  event.respondWith(network.catch(async error => {
+    const saved = await caches.match(request);
+    if (saved) return saved;
+    throw error;
+  }));
+});
