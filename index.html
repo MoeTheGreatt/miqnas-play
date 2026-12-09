@@ -31,11 +31,11 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
 {
   const c = document.getElementById('c');
   const show = m => { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; };
-  const v = 'bc20d2f';
+  const v = '9f21b56';
   const s = document.createElement('script');
-  s.src = 'releases/bc20d2f/Build/Web.loader.js?v=' + v;
+  s.src = 'releases/9f21b56/Build/Web.loader.js?v=' + v;
   s.onload = () => createUnityInstance(c, {
-      dataUrl: 'releases/bc20d2f/Build/Web.data.txt?v=' + v, frameworkUrl: 'releases/bc20d2f/Build/Web.framework.js.txt?v=' + v, codeUrl: 'releases/bc20d2f/Build/Web.wasm.txt?v=' + v,
+      dataUrl: 'releases/9f21b56/Build/Web.data.txt?v=' + v, frameworkUrl: 'releases/9f21b56/Build/Web.framework.js.txt?v=' + v, codeUrl: 'releases/9f21b56/Build/Web.wasm.txt?v=' + v,
       streamingAssetsUrl: 'StreamingAssets', companyName: 'Miqnas', productName: 'Miqnas', productVersion: v,
       matchWebGLToCanvasSize: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       showBanner: (m, t) => { if (t === 'error') show(m); }
