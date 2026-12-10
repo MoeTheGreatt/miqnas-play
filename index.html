@@ -83,11 +83,11 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
   window.addEventListener('pageshow', checkResume);
   document.addEventListener('resume', checkResume);
   reopen.addEventListener('click', () => location.reload());
-  const v = '3527929';
+  const v = '3de09a2';
   const s = document.createElement('script');
-  s.src = 'releases/3527929/Build/Web.loader.js?v=' + v;
+  s.src = 'releases/3de09a2/Build/Web.loader.js?v=' + v;
   s.onload = () => createUnityInstance(c, {
-      dataUrl: 'releases/3527929/Build/Web.data.txt?v=' + v, frameworkUrl: 'releases/3527929/Build/Web.framework.js.txt?v=' + v, codeUrl: 'releases/3527929/Build/Web.wasm.txt?v=' + v,
+      dataUrl: 'releases/3de09a2/Build/Web.data.txt?v=' + v, frameworkUrl: 'releases/3de09a2/Build/Web.framework.js.txt?v=' + v, codeUrl: 'releases/3de09a2/Build/Web.wasm.txt?v=' + v,
       streamingAssetsUrl: 'StreamingAssets', companyName: 'Miqnas', productName: 'Miqnas', productVersion: v,
       postMainLoop: onUnityFrame,
       matchWebGLToCanvasSize: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
