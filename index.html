@@ -87,21 +87,36 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
   const s = document.createElement('script');
   s.src = 'Build/Web.loader.js?v=' + v;
   const parts = 3;
+  // GitHub refuses files over 100 MB, so the data file is served in parts. They are joined into one
+  // buffer here and handed to Unity through fetch (Safari cannot load a blob: URL through Unity's loader).
+  const JOINED = 'Build/Web.data.joined';
   async function dataUrl() {
     if (parts <= 1) return 'Build/Web.data.txt?v=' + v;
-    // GitHub refuses files over 100 MB, so the data file is served in parts and joined here.
-    const bufs = []; let done = 0;
+    const bufs = []; let total = 0;
     for (let i = 0; i < parts; i++) {
       const r = await fetch('Build/Web.data.part' + i + '.txt?v=' + v);
       if (!r.ok) throw new Error('data part ' + i + ' ' + r.status);
-      bufs.push(await r.arrayBuffer()); done++;
-      document.getElementById('fill').style.width = (50 * done / parts) + '%';
+      const b = new Uint8Array(await r.arrayBuffer()); bufs.push(b); total += b.length;
+      document.getElementById('fill').style.width = (50 * (i + 1) / parts) + '%';
     }
-    return URL.createObjectURL(new Blob(bufs));
+    let joined = new Uint8Array(total), o = 0;
+    for (const b of bufs) { joined.set(b, o); o += b.length; }
+    bufs.length = 0;
+    const realFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.indexOf(JOINED) >= 0 && joined) {
+        const body = joined; joined = null;
+        return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(body.length) } }));
+      }
+      return realFetch(input, init);
+    };
+    return JOINED + '?v=' + v;
   }
   s.onload = () => dataUrl().then(du => createUnityInstance(c, {
       dataUrl: du, frameworkUrl: 'Build/Web.framework.js.txt?v=' + v, codeUrl: 'Build/Web.wasm.txt?v=' + v,
       streamingAssetsUrl: 'StreamingAssets', companyName: 'Miqnas', productName: 'Miqnas', productVersion: v,
+      cacheControl: url => url.indexOf(JOINED) >= 0 ? 'no-store' : 'must-revalidate',
       postMainLoop: onUnityFrame,
       matchWebGLToCanvasSize: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       showBanner: (m, t) => { if (t === 'error') show(m); }
