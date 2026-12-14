@@ -83,10 +83,10 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
   window.addEventListener('pageshow', checkResume);
   document.addEventListener('resume', checkResume);
   reopen.addEventListener('click', () => location.reload());
-  const v = 'c7ab903';
+  const v = '1a0518c';
   const s = document.createElement('script');
   s.src = 'Build/Web.loader.js?v=' + v;
-  const parts = 4;
+  const parts = 5;
   // GitHub refuses files over 100 MB, so the data file is served in parts. They are joined into one
   // buffer here and handed to Unity through fetch (Safari cannot load a blob: URL through Unity's loader).
   const JOINED = 'Build/Web.data.joined';
