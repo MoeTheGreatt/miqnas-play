@@ -106,7 +106,7 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
     const realFetch = window.fetch.bind(window);
     window.fetch = (input, init) => {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
-      if (url.indexOf(JOINED) >= 0 && joined) {
+      if (url.indexOf('Build/Web.data.joined') >= 0 && joined) {
         const body = joined; joined = null;
         return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(body.length) } }));
       }
@@ -117,7 +117,7 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
   s.onload = () => dataUrl().then(du => createUnityInstance(c, {
       dataUrl: du, frameworkUrl: '../Build/Web.framework.js.txt?v=' + v, codeUrl: '../Build/Web.wasm.txt?v=' + v,
       streamingAssetsUrl: 'StreamingAssets', companyName: 'Miqnas', productName: 'Miqnas', productVersion: v,
-      cacheControl: url => url.indexOf(JOINED) >= 0 ? 'no-store' : 'must-revalidate',
+      cacheControl: url => url.indexOf('Build/Web.data.joined') >= 0 ? 'no-store' : 'must-revalidate',
       postMainLoop: onUnityFrame,
       matchWebGLToCanvasSize: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       showBanner: (m, t) => { if (t === 'error') show(m); }
