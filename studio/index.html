@@ -35,6 +35,7 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
   <p id="recovery-message" role="status"></p>
   <button type="button" id="reopen">إعادة فتح اللعبة</button>
 </section>
+<script src="../log.js?v=2026-12-17-1"></script>
 <script>
 {
   const c = document.getElementById('c');
@@ -84,46 +85,62 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
   window.addEventListener('pageshow', checkResume);
   document.addEventListener('resume', checkResume);
   reopen.addEventListener('click', () => location.reload());
-  const v = 'd8acccc';
+  const v = '2026-12-17-1';
+  // Phones read ASTC textures. Most computers cannot and get their own build.
+  const probe = document.createElement('canvas').getContext('webgl2');
+  const astc = !probe || !!probe.getExtension('WEBGL_compressed_texture_astc');
+  if (probe) { const drop = probe.getExtension('WEBGL_lose_context'); if (drop) drop.loseContext(); }
+  const { dir, parts, packed, unpacked } = astc ? { dir: 'Build/', parts: 20, packed: 321890684, unpacked: 359117592 } : { dir: 'BuildPc/', parts: 18, packed: 286889430, unpacked: 327760633 };
+  const base = '../' + dir;
   const s = document.createElement('script');
-  s.src = '../Build/Web.loader.js?v=' + v;
-  const parts = 5;
-  // GitHub refuses files over 100 MB, so the data file is served in parts. They are joined into one
-  // buffer here and handed to Unity through fetch (Safari cannot load a blob: URL through Unity's loader).
-  const JOINED = '../Build/Web.data.joined';
-  async function dataUrl() {
-    if (parts <= 1) return '../Build/Web.data.txt?v=' + v;
-    const bufs = []; let total = 0;
-    for (let i = 0; i < parts; i++) {
-      const r = await fetch('../Build/Web.data.part' + i + '.txt?v=' + v);
-      if (!r.ok) throw new Error('data part ' + i + ' ' + r.status);
-      const b = new Uint8Array(await r.arrayBuffer()); bufs.push(b); total += b.length;
-      document.getElementById('fill').style.width = (50 * (i + 1) / parts) + '%';
-    }
-    let joined = new Uint8Array(total), o = 0;
-    for (const b of bufs) { joined.set(b, o); o += b.length; }
-    bufs.length = 0;
-    const realFetch = window.fetch.bind(window);
-    window.fetch = (input, init) => {
-      const url = typeof input === 'string' ? input : (input && input.url) || '';
-      if (url.indexOf('Build/Web.data.joined') >= 0 && joined) {
-        const body = joined; joined = null;
-        return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(body.length) } }));
+  s.src = base + 'Web.loader.js?v=' + v;
+  // GitHub refuses files over 100 MB, so the data file is served in parts. They go to Unity through
+  // fetch as one stream (Safari cannot load a blob: URL through Unity's loader). Each part is unpacked
+  // and released before the next, so the phone never holds the packed and the unpacked file together.
+  const DATA = base + 'Web.data.stream';
+  let filled = 0;
+  const fill = p => { filled = Math.max(filled, p); document.getElementById('fill').style.width = 100 * filled + '%'; };
+  const realFetch = window.fetch.bind(window);
+  async function part(i) {
+    for (let left = 3; ; left--) {
+      try {
+        const r = await realFetch(base + 'Web.data.part' + i + '.txt?v=' + v);
+        if (!r.ok) throw new Error('data part ' + i + ' ' + r.status);
+        return new Uint8Array(await r.arrayBuffer());
+      } catch (e) {
+        if (left <= 1) throw e;
+        await new Promise(next => setTimeout(next, 1500));
       }
-      return realFetch(input, init);
-    };
-    return JOINED + '?v=' + v;
+    }
   }
-  s.onload = () => dataUrl().then(du => createUnityInstance(c, {
-      dataUrl: du, frameworkUrl: '../Build/Web.framework.js.txt?v=' + v, codeUrl: '../Build/Web.wasm.txt?v=' + v,
+  function dataResponse() {
+    let i = 0;
+    let body = new ReadableStream({
+      async pull(out) {
+        if (i >= parts) { out.close(); return; }
+        out.enqueue(await part(i++));
+        fill(.85 * i / parts);
+        if (window.miqnasLog) miqnasLog.page('downloaded part ' + i + ' of ' + parts);
+      }
+    }, { highWaterMark: 0 });
+    let native = typeof DecompressionStream === 'function';
+    if (native) body = body.pipeThrough(new DecompressionStream('gzip'));
+    return new Response(body, { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(native ? unpacked : packed) } });
+  }
+  window.fetch = (input, init) => {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    return url.indexOf('Web.data.stream') >= 0 ? Promise.resolve(dataResponse()) : realFetch(input, init);
+  };
+  s.onload = () => createUnityInstance(c, {
+      dataUrl: DATA + '?v=' + v, frameworkUrl: base + 'Web.framework.js.txt?v=' + v, codeUrl: base + 'Web.wasm.txt?v=' + v,
       streamingAssetsUrl: 'StreamingAssets', companyName: 'Miqnas', productName: 'Miqnas', productVersion: v,
-      cacheControl: url => url.indexOf('Build/Web.data.joined') >= 0 ? 'no-store' : 'must-revalidate',
+      cacheControl: url => url.indexOf('Web.data.stream') >= 0 ? 'no-store' : 'must-revalidate',
       postMainLoop: onUnityFrame,
       matchWebGLToCanvasSize: true, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       showBanner: (m, t) => { if (t === 'error') show(m); }
-    }, p => { document.getElementById('fill').style.width = (parts > 1 ? 50 + 50 * p : 100 * p) + '%'; }))
-    .then(() => { ready = true; document.getElementById('load').remove(); checkResume(); })
-    .catch(e => show(String(e)));
+    }, p => fill(p < .9 ? 0 : .85 + 1.5 * (p - .9)))
+    .then(() => { ready = true; if (window.miqnasLog) miqnasLog.page('game started, build ' + v + ' ' + dir); document.getElementById('load').remove(); checkResume(); })
+    .catch(e => { if (window.miqnasLog) miqnasLog.page('START FAILED ' + e); show(String(e)); });
   s.onerror = () => show('loader failed');
   document.body.appendChild(s);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
