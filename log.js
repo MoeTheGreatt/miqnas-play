@@ -12,7 +12,10 @@
     pass = asked[1] === '0' ? null : asked[1];
     try { pass ? store.setItem(FLAG, pass) : store.removeItem(FLAG); } catch (e) {}
     // The key does not stay in the address bar, where it could be shared by mistake.
-    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    // An icon on the phone's home screen keeps its own storage, so it must carry the key itself: opened with &icon the
+    // address stays, and without the manifest the phone saves this very address in the icon.
+    if (pass && /[?&]icon\b/.test(location.search) && !navigator.standalone) document.querySelectorAll('link[rel=manifest]').forEach(l => l.remove());
+    else try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
   }
   if (!pass || pass.length < 10) return;
 
