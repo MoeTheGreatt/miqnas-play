@@ -131,6 +131,7 @@ note "left ground, still in memory": what stayed alive 9 s after leaving a groun
 #ptime[hidden]{display:none}
 #ptime button{width:54px;height:44px;padding:0;border:0;background:none;font:600 13px system-ui,sans-serif;color:#f3e3c3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #ptime span{display:block;padding:5px 0;border-radius:8px;background:#201910b0;border:1px solid #c98a3c80}
+#ptime #pver{align-self:center;padding:0 4px;font:500 11px system-ui,sans-serif;color:#f3e3c3a0;background:none;border:0;direction:ltr}
 #ptime [aria-pressed=true] span{background:#f3c97a;color:#201910}`;
     bar = document.createElement('section'); bar.id = 'ptime'; bar.setAttribute('aria-label', 'وقت التجربة');
     ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(n => bar.addEventListener(n, e => e.stopPropagation()));
@@ -138,9 +139,13 @@ note "left ground, still in memory": what stayed alive 9 s after leaving a groun
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
       const t = document.createElement('span'); t.textContent = name; b.append(t);
       // Pressing the chosen one again goes back to the real time.
-      b.onclick = () => { hour = hour === at ? -1 : at; [...bar.children].forEach((c, i) => c.setAttribute('aria-pressed', String(HOURS[i][1] === hour))); page('TIME set to ' + (hour < 0 ? 'server' : hour)); b.blur(); };
+      b.onclick = () => { hour = hour === at ? -1 : at; [...bar.querySelectorAll("button")].forEach((c, i) => c.setAttribute('aria-pressed', String(HOURS[i][1] === hour))); page('TIME set to ' + (hour < 0 ? 'server' : hour)); b.blur(); };
       bar.append(b);
     });
+    // The release number, so the owner can tell which version he is on.
+    const ver = document.createElement('span'); ver.id = 'pver';
+    ver.textContent = ((document.querySelector('script[src*="log.js?v="]') || {}).src || '').split('v=')[1] || '';
+    bar.append(ver);
     document.head.append(css); document.body.append(bar);
   }
 })();
