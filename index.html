@@ -27,14 +27,14 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
 </head>
 <body>
 <canvas id="c" tabindex="-1"></canvas>
-<div id="load"><div>مقناص</div><div id="bar"><div id="fill"></div></div><div id="ver" style="font:500 11px system-ui,sans-serif;opacity:.45;direction:ltr">2026-12-19-8</div></div>
+<div id="load"><div>مقناص</div><div id="bar"><div id="fill"></div></div><div id="ver" style="font:500 11px system-ui,sans-serif;opacity:.45;direction:ltr">2026-12-20-1</div></div>
 <div id="rot">لفّ الجوال بالعرض</div>
 <div id="err"></div>
 <section id="recovery" dir="rtl" hidden aria-labelledby="recovery-message">
   <p id="recovery-message" role="status"></p>
   <button type="button" id="reopen">إعادة فتح اللعبة</button>
 </section>
-<script src="log.js?v=2026-12-19-8"></script>
+<script src="log.js?v=2026-12-20-1"></script>
 <script>
 {
   const c = document.getElementById('c');
@@ -84,12 +84,12 @@ html,body{margin:0;height:100%;background:#1b140d;overflow:hidden;touch-action:n
   window.addEventListener('pageshow', checkResume);
   document.addEventListener('resume', checkResume);
   reopen.addEventListener('click', () => location.reload());
-  const v = '2026-12-19-8';
+  const v = '2026-12-20-1';
   // Phones read ASTC textures. Most computers cannot and get their own build.
   const probe = document.createElement('canvas').getContext('webgl2');
   const astc = !probe || !!probe.getExtension('WEBGL_compressed_texture_astc');
   if (probe) { const drop = probe.getExtension('WEBGL_lose_context'); if (drop) drop.loseContext(); }
-  const { dir, parts, packed, unpacked } = astc ? { dir: 'Build/', parts: 24, packed: 397147210, unpacked: 435743449 } : { dir: 'BuildPc/', parts: 28, packed: 465000978, unpacked: 520637458 };
+  const { dir, parts, packed, unpacked } = astc ? { dir: 'Build/', parts: 24, packed: 397034774, unpacked: 435585505 } : { dir: 'BuildPc/', parts: 28, packed: 464865336, unpacked: 520462258 };
   const base = '' + dir;
   const s = document.createElement('script');
   s.src = base + 'Web.loader.js?v=' + v;
