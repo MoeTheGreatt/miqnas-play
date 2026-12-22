@@ -1,5 +1,7 @@
 <linker>
   <assembly fullname="Miqnas.Maps, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Miqnas.Maps.Areas.AreaDrainage" preserve="all" />
+    <type fullname="Miqnas.Maps.Areas.AreaRolling" preserve="all" />
     <type fullname="Miqnas.Maps.Areas.KabdArea" preserve="all" />
     <type fullname="Miqnas.Maps.Areas.KabdBoot" preserve="all" />
     <type fullname="Miqnas.Maps.Areas.KabdCamps" preserve="all" />
@@ -9,7 +11,6 @@
     <type fullname="Miqnas.Maps.Areas.KabdHorizon" preserve="all" />
     <type fullname="Miqnas.Maps.Areas.KabdLighting" preserve="all" />
     <type fullname="Miqnas.Maps.Areas.KabdVegetation" preserve="all" />
-    <type fullname="Miqnas.Maps.Areas.NafudRolling" preserve="all" />
     <type fullname="Miqnas.Maps.Plants.PlantInteractionDemo" preserve="all" />
     <type fullname="Miqnas.Maps.PreviewWorldClock" preserve="all" />
     <type fullname="Miqnas.Maps.Areas.KabdVegetation/Species" preserve="nothing" serialized="true" />
